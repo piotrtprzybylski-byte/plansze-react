@@ -1,9 +1,9 @@
 # plansze-react
 
 ## Technologia
-- React
-- HTML
-- CSS
+* React
+* HTML
+* CSS
 
 ## Opis
 Aplikacja webowa umożliwiająca interakcję z 4 planszami
