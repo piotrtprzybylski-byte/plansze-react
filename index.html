@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pl-PL">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plansze</title>
+    <script crossorigin src="https://unpkg.com/react@17.0.2/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@17.0.2/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        .tile {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .boardFrame {
+            padding: 0.7em;
+            border: 2px dashed blue;
+        }
+
+        .zapisz {
+            background: blue;
+            color: White;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: 20px 20px 20px;
+            gap: 2px;
+        }
+
+        .boards {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="react-id"></div>
+
+    <script type="text/babel">
+        function App() {
+            const data = {
+                "boards": [
+                    {
+                        "id": 1,
+                        "title": "plansza A",
+                        "color": "yellow"
+                    },
+                    {
+                        "id": 2,
+                        "title": "plansza B",
+                        "color": "red"
+                    },
+                    {
+                        "id": 3,
+                        "title": "plansza C",
+                        "color": "green"
+                    },
+                    {
+                        "id": 4,
+                        "title": "plansza D",
+                        "color": "blue"
+                    }
+                ]
+            }
+            const [wzor, setWzor] = React.useState([
+                [1, 1, 1,
+                    0, 0, 1,
+                    1, 1, 1,
+                    0, 0, 1,
+                    1, 1, 1],
+                [1, 1, 1,
+                    1, 0, 1,
+                    1, 1, 1,
+                    1, 0, 0,
+                    1, 0, 0],
+                [1, 1, 1,
+                    0, 0, 1,
+                    1, 1, 1,
+                    1, 0, 0,
+                    1, 1, 1
+                ],
+                [0, 1, 0,
+                    0, 1, 0,
+                    0, 1, 0,
+                    0, 0, 0,
+                    0, 1, 0
+                ]
+            ])
+            const [color, setColor] = React.useState(data.boards[0].color)
+            const [zapisane, setZapisane] = React.useState([])
+            const changeColor = (col) => {
+                setColor(col)
+            }
+            const form = data.boards.map((e, i) => {
+                return input(e.color, changeColor, i, color)
+            })
+            const Change = ((count, ChangedWzor) => {
+                let tempWzor = [...wzor]
+                tempWzor[count] = ChangedWzor
+                setWzor(tempWzor)
+            })
+            const Zapisz = (zap, zapColor) => {
+                let tempZapisane = [...zapisane]
+                tempZapisane.push({ zap, zapColor })
+                setZapisane(tempZapisane)
+            }
+            const boards = data.boards.map((e, i) => {
+                return <Board name={e.title} color={color} id={e.id} key={e.id} wzor={wzor[i]} count={i} Change={Change} zapisz={Zapisz} />
+            })
+            const del = (id) => {
+                const tempZap = zapisane.filter((e, i) =>
+                    i != id
+                )
+                setZapisane(tempZap)
+            }
+            const Zap = zapisane.map((e, i) => {
+                return (
+                    <ZapBoard color={e.zapColor} wzor={e.zap} index={i} usun={del} key={Date.now() + i + e.zap} />
+                )
+            })
+            const delAll = () => {
+                setZapisane([])
+            }
+            const butRemAll = () => {
+                if (zapisane.length > 0) {
+                    return (
+                        <button className='zapisz' onClick={delAll} style={{ marginTop: '10px' }}>Usuń wszystkie</button>
+                    )
+                }
+            }
+            return (
+                <div>
+                    <div style={{ display: 'flex' }}>
+                        {form}
+                    </div>
+                    <div className='boards'>
+                        {boards}
+                    </div>
+                    <div className='boards' style={{ marginTop: '10px' }}>
+                        {Zap}
+                    </div>
+                    {butRemAll()}
+                </div>
+            )
+
+        }
+        function input(color, changeColor, id, col) {
+            if (color == col) {
+                return (
+                    <div style={{ marginRight: '10px' }} key={id}>
+                        <input type='radio' name='Colors' value={color} onClick={() => changeColor(color)} checked={true} />
+                        <label>{color}</label>
+                    </div>
+                )
+            }
+            return (
+                <div style={{ marginRight: '10px' }} key={id}>
+                    <input type='radio' name='Colors' value={color} onClick={() => changeColor(color)} />
+                    <label>{color}</label>
+                </div>
+            )
+        }
+
+        function Tile(props) {
+            let tempCol
+            if (props.wzor == 0) {
+                tempCol = 'gray'
+            } else {
+                tempCol = props.color
+            }
+            const [curColor, setCurCol] = React.useState(tempCol)
+            if (curColor != 'gray' && curColor != props.color) {
+                setCurCol(props.color)
+            }
+            const Click = () => {
+                if (curColor == 'gray') {
+                    setCurCol(props.color)
+                    props.Change(props.count)
+                } else {
+                    setCurCol('gray')
+                    props.Change(props.count)
+                }
+            }
+            if (props.enabled) {
+                return (<button className='tile' style={{ backgroundColor: curColor }} onClick={Click} ></button>)
+            }
+            return (<button className='tile' style={{ backgroundColor: curColor }} ></button>)
+        }
+        function Board(props) {
+            const [wzor, setWzor] = React.useState(props.wzor)
+            const Change = ((count) => {
+                let tempWzor = [...wzor]
+                if (tempWzor[count] == 0) {
+                    tempWzor[count] = 1
+                } else {
+                    tempWzor[count] = 0
+                }
+                setWzor(tempWzor)
+                props.Change(props.count, tempWzor)
+            })
+            const board = (() => {
+                let tab = []
+                let count = 0
+                for (let i = 0; i < 5; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        tab.push(<Tile color={props.color} key={`${i}${j}`} wzor={wzor[count]} Change={Change} count={count} enabled={true} />)
+                        count++
+                    }
+                }
+                return tab
+            })
+            const zapisz = () => {
+                props.zapisz([...wzor], props.color)
+            }
+            return (
+                <div className='boardFrame'>
+                    <p>{props.name}</p>
+                    <p>ID: {props.id}</p>
+                    <div className='board'>
+                        {board()}
+                    </div>
+                    <button className='zapisz' onClick={zapisz}>Zapisz</button>
+                </div>
+            )
+        }
+        function ZapBoard(props) {
+            const [wzor, setWzor] = React.useState(props.wzor)
+            const board = (() => {
+                let tab = []
+                let count = 0
+                for (let i = 0; i < 5; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        tab.push(<Tile color={props.color} key={`${i}${j}`} wzor={wzor[count]} count={count} enabled={false} />)
+                        count++
+                    }
+                }
+                return tab
+            })
+            const usun = () => {
+                props.usun(props.index)
+            }
+            return (
+                <div className='boardFrame'>
+                    <div className='board'>
+                        {board()}
+                    </div>
+                    <button className='zapisz' onClick={usun}>Usuń</button>
+                </div>
+            )
+        }
+        ReactDOM.render(
+            <App />,
+            document.getElementById('react-id')
+        )
+    </script>
+</body>
+
+</html>
